@@ -1,0 +1,72 @@
+INFO greenhouse.controller Safe startup: fan and pump forced OFF
+INFO greenhouse.controller Fan ON (temp=28.50C > 28.0C)
+INFO greenhouse.controller Fan OFF (temp=25.50C < 26.0C)
+INFO greenhouse.controller Pump ON burst (soil=0.80 >= 0.65, burst=5.0s)
+INFO greenhouse.controller Pump OFF (burst complete; cooldown 60.0s)
+INFO greenhouse.controller Pump ON burst (soil=0.80 >= 0.65, burst=5.0s)
+INFO greenhouse.controller Safe shutdown: fan and pump forced OFF
+
+=== Safe startup ===
+
+=== Scenario: temperature ramp ===
+  -- tick with temp=22.0C, fan_on_before=False
+     fan_on_after=False
+  -- tick with temp=25.0C, fan_on_before=False
+     fan_on_after=False
+  -- tick with temp=27.0C, fan_on_before=False
+     fan_on_after=False
+  -- tick with temp=28.5C, fan_on_before=False
+     fan_on_after=True
+  -- tick with temp=29.0C, fan_on_before=True
+     fan_on_after=True
+  -- tick with temp=27.5C, fan_on_before=True
+     fan_on_after=True
+  -- tick with temp=26.5C, fan_on_before=True
+     fan_on_after=True
+  -- tick with temp=25.5C, fan_on_before=True
+     fan_on_after=False
+  -- tick with temp=24.0C, fan_on_before=False
+     fan_on_after=False
+
+=== Scenario: soil drying out, pump should burst then cool down ===
+  -- tick 0: soil=0.8, pump_on_before=False, clock=1270.0
+     pump_on_after=True
+  -- tick 1: soil=0.8, pump_on_before=True, clock=1280.0
+     pump_on_after=False
+  -- tick 2: soil=0.8, pump_on_before=False, clock=1290.0
+     pump_on_after=False
+  -- tick 3: soil=0.8, pump_on_before=False, clock=1300.0
+     pump_on_after=False
+  -- tick 4: soil=0.8, pump_on_before=False, clock=1310.0
+     pump_on_after=False
+  -- tick 5: soil=0.8, pump_on_before=False, clock=1320.0
+     pump_on_after=False
+  -- tick 6: soil=0.8, pump_on_before=False, clock=1330.0
+     pump_on_after=False
+  -- tick 7: soil=0.8, pump_on_before=False, clock=1340.0
+     pump_on_after=True
+
+=== sensor_readings (last 10) ===
+  ('2026-05-11T10:45:28+00:00', 'soil_moisture', 0.8)
+  ('2026-05-11T10:45:28+00:00', 'humidity_pct', 55.0)
+  ('2026-05-11T10:45:28+00:00', 'temperature_c', 24.0)
+  ('2026-05-11T10:45:28+00:00', 'soil_moisture', 0.8)
+  ('2026-05-11T10:45:28+00:00', 'humidity_pct', 55.0)
+  ('2026-05-11T10:45:28+00:00', 'temperature_c', 24.0)
+  ('2026-05-11T10:45:28+00:00', 'soil_moisture', 0.8)
+  ('2026-05-11T10:45:28+00:00', 'humidity_pct', 55.0)
+  ('2026-05-11T10:45:28+00:00', 'temperature_c', 24.0)
+  ('2026-05-11T10:45:28+00:00', 'soil_moisture', 0.8)
+
+=== actuator_events (all) ===
+  ('2026-05-11T10:45:28+00:00', 'fan', 'off', 'startup_safe_state')
+  ('2026-05-11T10:45:28+00:00', 'pump', 'off', 'startup_safe_state')
+  ('2026-05-11T10:45:28+00:00', 'fan', 'on', 'temp 28.50C > 28.0C')
+  ('2026-05-11T10:45:28+00:00', 'fan', 'off', 'temp 25.50C < 26.0C')
+  ('2026-05-11T10:45:28+00:00', 'pump', 'on', 'soil 0.80 >= 0.65 (burst 5.0s)')
+  ('2026-05-11T10:45:28+00:00', 'pump', 'off', 'burst complete; cooldown 60.0s')
+  ('2026-05-11T10:45:28+00:00', 'pump', 'on', 'soil 0.80 >= 0.65 (burst 5.0s)')
+  ('2026-05-11T10:45:28+00:00', 'fan', 'off', 'shutdown')
+  ('2026-05-11T10:45:28+00:00', 'pump', 'off', 'shutdown')
+
+Demo DB at: /tmp/greenhouse-demo-5okqi9bu/demo.db

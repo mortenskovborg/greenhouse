@@ -1,0 +1,40 @@
+[Unit]
+Description=Greenhouse hardware control loop
+After=network.target
+# We don't *need* the network for v1, but if we ever fetch weather forecasts
+# from the same service we'll want to wait for it. Leaving the dependency soft.
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=greenhouse
+Group=greenhouse
+# gpiozero needs to be able to talk to /dev/gpiomem (default backend) and the
+# `greenhouse` user must be a member of `gpio` and `spi`. The bootstrap script
+# handles that.
+SupplementaryGroups=gpio spi i2c
+
+WorkingDirectory=/opt/greenhouse
+# `uv run` resolves the project venv and launches the script. Using the
+# absolute path so PATH at boot doesn't matter.
+ExecStart=/usr/local/bin/uv run --project /opt/greenhouse python -m greenhouse
+
+Restart=on-failure
+RestartSec=5s
+# After 5 quick failures in 60s, stop hammering and surface the problem.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Logs to the journal — view with `journalctl -u greenhouse -f`.
+StandardOutput=journal
+StandardError=journal
+
+# Light hardening. We need GPIO/SPI device access so we can't fully isolate,
+# but we can lock down the rest.
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

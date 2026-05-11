@@ -1,0 +1,42 @@
+[project]
+name = "greenhouse"
+version = "0.1.0"
+description = "Raspberry Pi greenhouse controller — Phase 1: sensors + actuators + control loop"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "first one" }]
+
+dependencies = [
+    # Pi hardware. These wheels exist for ARM Linux; on a non-Pi dev box,
+    # pip will still resolve them but `gpiozero` will pick a mock pin factory
+    # unless one is configured. Install via `uv sync` on the Pi.
+    "gpiozero>=2.0",
+    "adafruit-circuitpython-dht>=4.0.0",
+    # adafruit-blinka provides board/digitalio for circuitpython libs on Pi.
+    "adafruit-blinka>=8.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+greenhouse = "greenhouse.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/greenhouse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
